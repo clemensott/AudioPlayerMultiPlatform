@@ -265,7 +265,8 @@ namespace AudioPlayerBackend.ViewModels
 
             Song[] searchSongs = await Task.Run(() =>
             {
-                IEnumerable<Song> search = SongsHelper.GetFilteredSongs(currentShuffledSongs, searchKey);
+                IEnumerable<Song> search =
+                    SongsHelper.GetFilteredSongs(currentShuffledSongs, searchKey, () => searchKey != SearchKey);
 
                 if (searchPlaylistSongs != null)
                 {
@@ -275,10 +276,11 @@ namespace AudioPlayerBackend.ViewModels
 
                 if (IsSearchShuffle) search = search.HeapSort(currentShuffledSongs.IndexOf);
 
-                return search.Take(50).ToArray();
+                if (searchKey != SearchKey) return null;
+                return search.Take(30).ToArray();
             });
 
-            if (searchKey == SearchKey) SearchSongs = searchSongs;
+            if (searchSongs != null && searchKey == SearchKey) SearchSongs = searchSongs;
         }
 
         public async Task Start()

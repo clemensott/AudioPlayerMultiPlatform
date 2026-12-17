@@ -3,12 +3,25 @@ using StdOttStandard.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using StdOttStandard.TextSearch;
 
 namespace AudioPlayerBackend.AudioLibrary
 {
     static class SongsHelper
     {
         private static readonly Random ran = new Random();
+
+        private static TextSearcher<Song> textSearcher = new TextSearcher<Song>(new string[]
+        {
+            " ", ",", "."
+        }, s => new string[]
+        {
+            s.Title,
+            s.Artist,
+        })
+        {
+            MinPriority = 3
+        };
 
         public static IEnumerable<Song> GetShuffledSongs(IEnumerable<IEnumerable<Song>> allSongs)
         {
@@ -42,66 +55,12 @@ namespace AudioPlayerBackend.AudioLibrary
             throw new ArgumentException("Type is not implemented: " + shuffle, nameof(shuffle));
         }
 
-        public static IEnumerable<Song> GetFilteredSongs(IEnumerable<Song> allSongs, string searchKey)
+        public static IEnumerable<Song> GetFilteredSongs(IEnumerable<Song> allSongs, string searchKey, Func<bool> isCanceled)
         {
             if (!GetIsSearching(searchKey)) return allSongs;
 
-            string sk = searchKey;
-            string lsk = searchKey.ToLower();
-
-            IEnumerable<Song> caseSenTitle = allSongs.Where(s => CT(s, sk)).
-                OrderBy(s => TI(s, sk)).ThenBy(s => s.Title).ThenBy(s => s.Artist).ThenBy(s => s.Index);
-            IEnumerable<Song> caseSenArtist = allSongs.Where(s => CA(s, sk)).
-                OrderBy(s => AI(s, sk)).ThenBy(s => s.Artist).ThenBy(s => s.Title).ThenBy(s => s.Index);
-            IEnumerable<Song> lowerTitle = allSongs.Where(s => CLT(s, lsk)).
-                OrderBy(s => LTI(s, lsk)).ThenBy(s => s.Title).ThenBy(s => s.Artist).ThenBy(s => s.Index);
-            IEnumerable<Song> lowerArtist = allSongs.Where(s => CLA(s, lsk)).
-                OrderBy(s => LAI(s, lsk)).ThenBy(s => s.Artist).ThenBy(s => s.Title).ThenBy(s => s.Index);
-
-            return caseSenTitle.Concat(caseSenArtist).Concat(lowerTitle).Concat(lowerArtist).Distinct();
+            return textSearcher.Search(allSongs, searchKey, isCanceled);
         }
-
-        #region Filtermethods
-        private static bool CT(Song song, string searchKey)
-        {
-            return song.Title?.Contains(searchKey) == true;
-        }
-
-        private static bool CA(Song song, string searchKey)
-        {
-            return song.Artist?.Contains(searchKey) == true;
-        }
-
-        private static bool CLT(Song song, string lowerSearchKey)
-        {
-            return song.Title?.ToLower().Contains(lowerSearchKey) == true;
-        }
-
-        private static bool CLA(Song song, string lowerSearchKey)
-        {
-            return song.Artist?.ToLower().Contains(lowerSearchKey) == true;
-        }
-
-        private static int TI(Song song, string searchKey)
-        {
-            return song.Title?.IndexOf(searchKey) ?? -1;
-        }
-
-        private static int AI(Song song, string searchKey)
-        {
-            return song.Artist?.IndexOf(searchKey) ?? -1;
-        }
-
-        private static int LTI(Song song, string lowerSearchKey)
-        {
-            return song.Title?.ToLower().IndexOf(lowerSearchKey) ?? -1;
-        }
-
-        private static int LAI(Song song, string lowerSearchKey)
-        {
-            return song.Artist?.ToLower().IndexOf(lowerSearchKey) ?? -1;
-        }
-        #endregion
 
         public static (Song? song, bool overflow) GetNextSong(IEnumerable<Song> allSongsShuffled, OrderType shuffle, Song? currentSong = null)
         {
