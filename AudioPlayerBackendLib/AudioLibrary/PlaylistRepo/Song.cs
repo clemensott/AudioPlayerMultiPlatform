@@ -6,7 +6,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo
 {
     public struct Song : IEquatable<Song>
     {
-        private const string seperator = " - ";
+        private const string separator = " - ";
 
         public Guid Id { get; set; }
 
@@ -24,12 +24,12 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo
             Index = -1;
 
             string fileName = Path.GetFileNameWithoutExtension(path);
-            int seperatorIndex = fileName.IndexOf(seperator);
+            int separatorIndex = fileName.IndexOf(separator, StringComparison.OrdinalIgnoreCase);
 
-            if (seperatorIndex != -1)
+            if (separatorIndex != -1)
             {
-                Artist = fileName.Remove(seperatorIndex);
-                Title = fileName.Remove(0, seperatorIndex + seperator.Length);
+                Artist = fileName.Remove(separatorIndex);
+                Title = fileName.Remove(0, separatorIndex + separator.Length);
             }
             else
             {
@@ -38,6 +38,17 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo
             }
 
             FullPath = path;
+        }
+
+        public Song(string title, string artist, string fullPath)
+        {
+            Id = Guid.NewGuid();
+            Index = -1;
+
+            Title = title;
+            Artist = artist;
+
+            FullPath = fullPath;
         }
 
         public Song(Guid id, int index, string title, string artist, string fullPath) : this()
