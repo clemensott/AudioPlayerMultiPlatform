@@ -11,9 +11,8 @@
         CanResize="True">
     <Grid RowDefinitions="*,Auto" Margin="5">
         <ScrollViewer>
-            <Grid Name="gidContent">
-                
-            </Grid>
+            <StackPanel Name="splContent" Orientation="Vertical">
+            </StackPanel>
         </ScrollViewer>
         <Button Grid.Row="1" Margin="5" Click="BtnClose_OnClick">Close</Button>
     </Grid>
