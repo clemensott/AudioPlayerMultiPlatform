@@ -236,7 +236,10 @@ public partial class MainWindow : Window
 
     private void TbxSearch_LostFocus(object sender, RoutedEventArgs e)
     {
-        viewModel?.SongSearch.Stop();
+        if (viewModel != null && !viewModel.SongSearch.IsSearching)
+        {
+            viewModel.SongSearch.Stop();
+        }
     }
 
     private void MimReloadSongs_Click(object? sender, RoutedEventArgs e)

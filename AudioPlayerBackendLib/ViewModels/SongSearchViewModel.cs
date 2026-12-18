@@ -217,7 +217,8 @@ namespace AudioPlayerBackend.ViewModels
                 await playlistsRepo.SetSongs(searchPlaylist.Id, songs.Distinct().ToArray());
                 await playlistsRepo.SetCurrentSongRequest(searchPlaylist.Id, SongRequest.Start(songs.First().Id));
 
-                if (currentPlaylistId.HasValue) await playlistsRepo.SetNextPlaylist(searchPlaylist.Id, currentPlaylistId.Value);
+                if (currentPlaylistId.HasValue)
+                    await playlistsRepo.SetNextPlaylist(searchPlaylist.Id, currentPlaylistId.Value);
                 await libraryRepo.SetCurrentPlaylistId(searchPlaylist.Id);
             }
             else
@@ -228,7 +229,8 @@ namespace AudioPlayerBackend.ViewModels
                 SongRequest searchRequestSong = currentPlaylist.CurrentSongRequest.Value.CloneWithContinuePlayback();
                 await playlistsRepo.SetCurrentSongRequest(searchPlaylist.Id, searchRequestSong);
 
-                if (currentPlaylistId.HasValue) await playlistsRepo.SetNextPlaylist(searchPlaylist.Id, currentPlaylistId.Value);
+                if (currentPlaylistId.HasValue)
+                    await playlistsRepo.SetNextPlaylist(searchPlaylist.Id, currentPlaylistId.Value);
                 await libraryRepo.SetCurrentPlaylistId(searchPlaylist.Id);
 
                 Song? nextSong = SongsHelper.GetNextSong(currentPlaylist, currentSong).song;
@@ -288,6 +290,7 @@ namespace AudioPlayerBackend.ViewModels
 
         public async Task Start()
         {
+            if (IsEnabled) return;
             IsEnabled = true;
             SubscribeLibraryRepo();
             SubscribePlaylistsRepo();
