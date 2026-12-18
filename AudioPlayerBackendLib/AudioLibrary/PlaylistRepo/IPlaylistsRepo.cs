@@ -42,8 +42,8 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo
         
         Task<ICollection<FileMediaSource>> GetFileMediaSourcesOfRoot(Guid rootId);
 
-        Task SetFileMedisSources(Guid id, FileMediaSources fileMediaSources);
-        event EventHandler<PlaylistChangeArgs<FileMediaSources>> FileMedisSourcesChanged;
+        Task SetFileMediasSources(Guid id, FileMediaSources fileMediaSources);
+        event EventHandler<PlaylistChangeArgs<FileMediaSources>> FileMediasSourcesChanged;
 
         Task SetFilesLastUpdated(Guid id, DateTime? filesLastUpdated);
         event EventHandler<PlaylistChangeArgs<DateTime?>> FilesLastUpdatedChanged;

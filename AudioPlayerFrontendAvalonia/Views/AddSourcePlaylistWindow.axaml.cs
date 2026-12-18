@@ -82,7 +82,7 @@ public partial class AddSourcePlaylistWindow : Window
             }
 
             FileMediaSources fileMediaSources = FileMediaSourcesHelper.ExtractFileMediaSources(newAllPaths);
-            await viewModel.PlaylistsRepo.SetFileMedisSources(selectedPlaylist.Id, fileMediaSources);
+            await viewModel.PlaylistsRepo.SetFileMediasSources(selectedPlaylist.Id, fileMediaSources);
             await updateLibraryService.UpdateSourcePlaylist(selectedPlaylist.Id);
         }
 

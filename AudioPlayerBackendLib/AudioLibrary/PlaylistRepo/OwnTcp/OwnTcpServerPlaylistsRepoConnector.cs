@@ -30,7 +30,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
             playlistsRepo.CurrentSongRequestChanged += OnCurrentSongRequestChanged;
             playlistsRepo.SongsChanged += OnSongsChanged;
             playlistsRepo.NextPlaylistChanged += OnNextPlaylistChanged;
-            playlistsRepo.FileMedisSourcesChanged += OnFileMedisSourcesChanged;
+            playlistsRepo.FileMediasSourcesChanged += OnFileMediasSourcesChanged;
             playlistsRepo.FilesLastUpdatedChanged += OnFilesLastUpdatedChanged;
             playlistsRepo.SongsLastUpdatedChanged += OnSongsLastUpdatedChanged;
         }
@@ -46,7 +46,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
             playlistsRepo.CurrentSongRequestChanged -= OnCurrentSongRequestChanged;
             playlistsRepo.SongsChanged -= OnSongsChanged;
             playlistsRepo.NextPlaylistChanged -= OnNextPlaylistChanged;
-            playlistsRepo.FileMedisSourcesChanged -= OnFileMedisSourcesChanged;
+            playlistsRepo.FileMediasSourcesChanged -= OnFileMediasSourcesChanged;
             playlistsRepo.FilesLastUpdatedChanged -= OnFilesLastUpdatedChanged;
             playlistsRepo.SongsLastUpdatedChanged -= OnSongsLastUpdatedChanged;
         }
@@ -122,12 +122,12 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
             await SendAsync(nameof(playlistsRepo.NextPlaylistChanged), payload);
         }
 
-        private async void OnFileMedisSourcesChanged(object sender, PlaylistChangeArgs<MediaSource.FileMediaSources> e)
+        private async void OnFileMediasSourcesChanged(object sender, PlaylistChangeArgs<MediaSource.FileMediaSources> e)
         {
             ByteQueue payload = new ByteQueue()
                 .Enqueue(e.Id)
                 .Enqueue(e.NewValue);
-            await SendAsync(nameof(playlistsRepo.FileMedisSourcesChanged), payload);
+            await SendAsync(nameof(playlistsRepo.FileMediasSourcesChanged), payload);
         }
 
         private async void OnFilesLastUpdatedChanged(object sender, PlaylistChangeArgs<DateTime?> e)
@@ -227,10 +227,10 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
                     return new ByteQueue()
                         .Enqueue(sources);
 
-                case nameof(playlistsRepo.SetFileMedisSources):
+                case nameof(playlistsRepo.SetFileMediasSources):
                     playlistId = queue.DequeueGuid();
                     FileMediaSources fileMediaSources = queue.DequeueFileMediaSources();
-                    await playlistsRepo.SetFileMedisSources(playlistId, fileMediaSources);
+                    await playlistsRepo.SetFileMediasSources(playlistId, fileMediaSources);
                     return null;
 
                 case nameof(playlistsRepo.SetFilesLastUpdated):

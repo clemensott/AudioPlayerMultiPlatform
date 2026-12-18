@@ -20,7 +20,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
         public event EventHandler<PlaylistChangeArgs<Guid>> NextPlaylistChanged;
         public event EventHandler<InsertPlaylistArgs> InsertedPlaylist;
         public event EventHandler<RemovePlaylistArgs> RemovedPlaylist;
-        public event EventHandler<PlaylistChangeArgs<FileMediaSources>> FileMedisSourcesChanged;
+        public event EventHandler<PlaylistChangeArgs<FileMediaSources>> FileMediasSourcesChanged;
         public event EventHandler<PlaylistChangeArgs<DateTime?>> FilesLastUpdatedChanged;
         public event EventHandler<PlaylistChangeArgs<DateTime?>> SongsLastUpdatedChanged;
 
@@ -91,10 +91,10 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
                     RemovedPlaylist?.Invoke(this, new RemovePlaylistArgs(playlistId));
                     return null;
 
-                case nameof(FileMedisSourcesChanged):
+                case nameof(FileMediasSourcesChanged):
                     playlistId = payload.DequeueGuid();
                     FileMediaSources fileMediaSources = payload.DequeueFileMediaSources();
-                    FileMedisSourcesChanged?.Invoke(this, new PlaylistChangeArgs<FileMediaSources>(playlistId, fileMediaSources));
+                    FileMediasSourcesChanged?.Invoke(this, new PlaylistChangeArgs<FileMediaSources>(playlistId, fileMediaSources));
                     return null;
 
                 case nameof(FilesLastUpdatedChanged):
@@ -246,15 +246,15 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
             return result.DequeueFileMediaSourceArray();
         }
 
-        public async Task SetFileMedisSources(Guid id, FileMediaSources fileMediaSources)
+        public async Task SetFileMediasSources(Guid id, FileMediaSources fileMediaSources)
         {
             ByteQueue payload = new ByteQueue()
                 .Enqueue(id)
                 .Enqueue(fileMediaSources);
 
-            await SendAsync(nameof(SetFileMedisSources), payload);
+            await SendAsync(nameof(SetFileMediasSources), payload);
 
-            FileMedisSourcesChanged?.Invoke(this, new PlaylistChangeArgs<FileMediaSources>(id, fileMediaSources));
+            FileMediasSourcesChanged?.Invoke(this, new PlaylistChangeArgs<FileMediaSources>(id, fileMediaSources));
         }
 
         public async Task SetFilesLastUpdated(Guid id, DateTime? filesLastUpdated)

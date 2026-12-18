@@ -24,7 +24,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.Sqlite
         public event EventHandler<PlaylistChangeArgs<Guid>> NextPlaylistChanged;
         public event EventHandler<InsertPlaylistArgs> InsertedPlaylist;
         public event EventHandler<RemovePlaylistArgs> RemovedPlaylist;
-        public event EventHandler<PlaylistChangeArgs<FileMediaSources>> FileMedisSourcesChanged;
+        public event EventHandler<PlaylistChangeArgs<FileMediaSources>> FileMediasSourcesChanged;
         public event EventHandler<PlaylistChangeArgs<DateTime?>> FilesLastUpdatedChanged;
         public event EventHandler<PlaylistChangeArgs<DateTime?>> SongsLastUpdatedChanged;
 
@@ -619,7 +619,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.Sqlite
             }
         }
 
-        public async Task SetFileMedisSources(Guid playlistId, FileMediaSources fileMediaSources)
+        public async Task SetFileMediasSources(Guid playlistId, FileMediaSources fileMediaSources)
         {
             await DeleteFileMediaSources(playlistId);
             if (fileMediaSources != null)
@@ -631,7 +631,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.Sqlite
             await UpdatePlaylistValue("file_media_source_root_id", playlistId, fileMediaSources?.Root.Id.ToString());
             await DeleteUnusedFileMediaSourceRoots();
 
-            FileMedisSourcesChanged?.Invoke(this,
+            FileMediasSourcesChanged?.Invoke(this,
                 new PlaylistChangeArgs<FileMediaSources>(playlistId, fileMediaSources));
         }
 
