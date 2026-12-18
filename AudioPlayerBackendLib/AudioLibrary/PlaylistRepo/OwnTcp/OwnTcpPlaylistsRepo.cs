@@ -17,6 +17,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
         public event EventHandler<PlaylistChangeArgs<double>> PlaybackRateChanged;
         public event EventHandler<PlaylistChangeArgs<SongRequest?>> CurrentSongRequestChanged;
         public event EventHandler<PlaylistChangeArgs<ICollection<Song>>> SongsChanged;
+        public event EventHandler<PlaylistChangeArgs<Guid>> NextPlaylistChanged;
         public event EventHandler<InsertPlaylistArgs> InsertedPlaylist;
         public event EventHandler<RemovePlaylistArgs> RemovedPlaylist;
         public event EventHandler<PlaylistChangeArgs<FileMediaSources>> FileMedisSourcesChanged;
@@ -71,6 +72,12 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
                     playlistId = payload.DequeueGuid();
                     Song[] songs = payload.DequeueSongs();
                     SongsChanged?.Invoke(this, new PlaylistChangeArgs<ICollection<Song>>(playlistId, songs));
+                    return null;
+                
+                case nameof(NextPlaylistChanged):
+                    playlistId = payload.DequeueGuid();
+                    Guid nextPlaylistId = payload.DequeueGuid();
+                    NextPlaylistChanged?.Invoke(this, new PlaylistChangeArgs<Guid>(playlistId, nextPlaylistId));
                     return null;
 
                 case nameof(InsertedPlaylist):
@@ -202,6 +209,17 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
             await SendAsync(nameof(SetSongs), payload);
 
             SongsChanged?.Invoke(this, new PlaylistChangeArgs<ICollection<Song>>(id, songs));
+        }
+
+        public async Task SetNextPlaylist(Guid id, Guid nextId)
+        {
+            ByteQueue payload = new ByteQueue()
+                .Enqueue(id)
+                .Enqueue(nextId);
+            
+            await SendAsync(nameof(SetNextPlaylist), payload);
+            
+            NextPlaylistChanged?.Invoke(this, new PlaylistChangeArgs<Guid>(id, nextId));
         }
 
         public async Task<ICollection<FileMediaSourceRoot>> GetFileMediaSourceRoots()

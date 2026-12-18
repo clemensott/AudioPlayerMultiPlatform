@@ -125,19 +125,43 @@ namespace AudioPlayerBackend.AudioLibrary.LibraryRepo.Sqlite
             FoldersLastUpdatedChanged?.Invoke(this, new AudioLibraryChangeArgs<DateTime?>(foldersLastUpdated));
         }
 
-        public async Task SetNextPlaylistId(Guid playlistId, bool forceChangeOfPlaylist)
+        private async Task<Guid?> GetNextPlaylistId(Guid playlistId)
         {
             const string loadNextPlaylistIdSql = @"
+                SELECT next_playlist_id
+                FROM next_playlists
+                WHERE playlist_id = @playlistId
+                LIMIT 1;
+            ";
+            KeyValuePair<string, object>[] loadNextPlaylistIdParameters =
+                CreateParams("playlistId", playlistId.ToString());
+            string nextPlaylistIdText =
+                await sqlExecuteService.ExecuteScalarAsync<string>(loadNextPlaylistIdSql, loadNextPlaylistIdParameters);
+            if (nextPlaylistIdText != null)
+            {
+                return Guid.Parse(nextPlaylistIdText);
+            }
+
+            const string loadNextIndexPlaylistIdSql = @"
                 SELECT src_playlist.id
                 FROM playlists as src_playlist
                 WHERE src_playlist.index_value in
                       (SELECT (index_playlist.index_value + 1) % (SELECT count(*) FROM playlists) as 'next_index_value'
                        FROM playlists as index_playlist
-                       WHERE index_playlist.id = @playlistId);
+                       WHERE index_playlist.id = @playlistId)
+                LIMIT 1;
             ";
-            KeyValuePair<string, object>[] loadNextPlaylistIdParameters = CreateParams("playlistId", playlistId.ToString());
-            string nextPlaylistIdText = await sqlExecuteService.ExecuteScalarAsync<string>(loadNextPlaylistIdSql, loadNextPlaylistIdParameters);
-            Guid? nextPlaylistId = nextPlaylistIdText == null ? (Guid?)null : Guid.Parse(nextPlaylistIdText);
+            KeyValuePair<string, object>[] loadNextIndexPlaylistIdParameters =
+                CreateParams("playlistId", playlistId.ToString());
+            string nextIndexPlaylistIdText =
+                await sqlExecuteService.ExecuteScalarAsync<string>(loadNextIndexPlaylistIdSql,
+                    loadNextIndexPlaylistIdParameters);
+            return nextIndexPlaylistIdText == null ? (Guid?)null : Guid.Parse(nextIndexPlaylistIdText);
+        }
+
+        public async Task SetNextPlaylistId(Guid playlistId, bool forceChangeOfPlaylist)
+        {
+            Guid? nextPlaylistId = await GetNextPlaylistId(playlistId);
             if (nextPlaylistId == playlistId)
             {
                 if (!forceChangeOfPlaylist) return;

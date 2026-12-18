@@ -32,6 +32,9 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo
 
         Task SetSongs(Guid id, ICollection<Song> songs);
         event EventHandler<PlaylistChangeArgs<ICollection<Song>>> SongsChanged;
+        
+        Task SetNextPlaylist(Guid id, Guid nextId);
+        event EventHandler<PlaylistChangeArgs<Guid>> NextPlaylistChanged;
 
         Task<ICollection<FileMediaSourceRoot>> GetFileMediaSourceRoots();
         

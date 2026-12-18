@@ -29,6 +29,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
             playlistsRepo.PlaybackRateChanged += OnPlaybackRateChanged;
             playlistsRepo.CurrentSongRequestChanged += OnCurrentSongRequestChanged;
             playlistsRepo.SongsChanged += OnSongsChanged;
+            playlistsRepo.NextPlaylistChanged += OnNextPlaylistChanged;
             playlistsRepo.FileMedisSourcesChanged += OnFileMedisSourcesChanged;
             playlistsRepo.FilesLastUpdatedChanged += OnFilesLastUpdatedChanged;
             playlistsRepo.SongsLastUpdatedChanged += OnSongsLastUpdatedChanged;
@@ -44,6 +45,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
             playlistsRepo.PlaybackRateChanged -= OnPlaybackRateChanged;
             playlistsRepo.CurrentSongRequestChanged -= OnCurrentSongRequestChanged;
             playlistsRepo.SongsChanged -= OnSongsChanged;
+            playlistsRepo.NextPlaylistChanged -= OnNextPlaylistChanged;
             playlistsRepo.FileMedisSourcesChanged -= OnFileMedisSourcesChanged;
             playlistsRepo.FilesLastUpdatedChanged -= OnFilesLastUpdatedChanged;
             playlistsRepo.SongsLastUpdatedChanged -= OnSongsLastUpdatedChanged;
@@ -110,6 +112,14 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
                 .Enqueue(e.Id)
                 .Enqueue(e.NewValue);
             await SendAsync(nameof(playlistsRepo.SongsChanged), payload);
+        }
+
+        private async void OnNextPlaylistChanged(object sender, PlaylistChangeArgs<Guid> e)
+        {
+            ByteQueue payload = new ByteQueue()
+                .Enqueue(e.Id)
+                .Enqueue(e.NewValue);
+            await SendAsync(nameof(playlistsRepo.NextPlaylistChanged), payload);
         }
 
         private async void OnFileMedisSourcesChanged(object sender, PlaylistChangeArgs<MediaSource.FileMediaSources> e)
@@ -193,6 +203,12 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.OwnTcp
                     playlistId = queue.DequeueGuid();
                     Song[] songs = queue.DequeueSongs();
                     await playlistsRepo.SetSongs(playlistId, songs);
+                    return null;
+                
+                case nameof(playlistsRepo.SetNextPlaylist):
+                    playlistId = queue.DequeueGuid();
+                    Guid nextPlaylistId = queue.DequeueGuid();
+                    await playlistsRepo.SetNextPlaylist(playlistId, nextPlaylistId);
                     return null;
 
                 case nameof(playlistsRepo.GetFileMediaSourceRoots):

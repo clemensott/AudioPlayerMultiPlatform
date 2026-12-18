@@ -21,6 +21,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.Sqlite
         public event EventHandler<PlaylistChangeArgs<double>> PlaybackRateChanged;
         public event EventHandler<PlaylistChangeArgs<SongRequest?>> CurrentSongRequestChanged;
         public event EventHandler<PlaylistChangeArgs<ICollection<Song>>> SongsChanged;
+        public event EventHandler<PlaylistChangeArgs<Guid>> NextPlaylistChanged;
         public event EventHandler<InsertPlaylistArgs> InsertedPlaylist;
         public event EventHandler<RemovePlaylistArgs> RemovedPlaylist;
         public event EventHandler<PlaylistChangeArgs<FileMediaSources>> FileMedisSourcesChanged;
@@ -393,6 +394,18 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.Sqlite
             await sqlExecuteService.ExecuteNonQueryAsync(fileMediaSourcesSql, fileMediaSourcesParameters);
         }
 
+        private async Task DeleteNextPlaylist(Guid playlistId)
+        {
+            const string nextPlaylistSql = @"
+                DELETE
+                FROM next_playlists
+                WHERE playlist_id = @id
+                   OR next_playlist_id = @id;
+            ";
+            var playlistParameters = CreateParams("id", playlistId.ToString());
+            await sqlExecuteService.ExecuteNonQueryAsync(nextPlaylistSql, playlistParameters);
+        }
+
         private async Task DeletePlaylist(Guid playlistId)
         {
             const string moveIndexesSql = @"
@@ -427,6 +440,7 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.Sqlite
             await DeleteUnusedSongs();
             await DeleteFileMediaSources(playlistId);
             await libraryRepo.SetNextPlaylistId(playlistId, true);
+            await DeleteNextPlaylist(playlistId);
             await DeletePlaylist(playlistId);
             await DeleteUnusedFileMediaSourceRoots();
 
@@ -500,6 +514,30 @@ namespace AudioPlayerBackend.AudioLibrary.PlaylistRepo.Sqlite
             await DeleteUnusedSongs();
 
             SongsChanged?.Invoke(this, new PlaylistChangeArgs<ICollection<Song>>(playlistId, songs));
+        }
+        
+        
+        public async Task SetNextPlaylist(Guid id, Guid nextId)
+        {
+            const string updateSql = @"
+                UPDATE next_playlists
+                SET next_playlist_Id = @nextId
+                WHERE playlist_id = @id;
+            ";
+            KeyValuePair<string, object>[] updateParameters = CreateParams("id", id.ToString(), "nextId", nextId.ToString());
+            int updates = await sqlExecuteService.ExecuteNonQueryAsync(updateSql, updateParameters);
+
+            if (updates == 0)
+            {
+                const string insertSql = @"
+                    INSERT INTO next_playlists (playlist_id, next_playlist_id)
+                    VALUES (@id, @nextId);
+                ";
+                KeyValuePair<string, object>[] insertParameters = CreateParams("id", id.ToString(), "nextId", nextId.ToString());
+                await sqlExecuteService.ExecuteNonQueryAsync(insertSql, insertParameters);
+            }
+            
+            NextPlaylistChanged?.Invoke(this, new PlaylistChangeArgs<Guid>(id, nextId));
         }
 
         public async Task<ICollection<FileMediaSourceRoot>> GetFileMediaSourceRoots()
