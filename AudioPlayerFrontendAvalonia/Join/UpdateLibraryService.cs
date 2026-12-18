@@ -114,16 +114,23 @@ internal class UpdateLibraryService : BaseUpdateLibraryService<string>
 
     protected override Task<Song?> CreateSong(string path)
     {
-        using TagLib.File file = TagLib.File.Create(path, TagLib.ReadStyle.None | TagLib.ReadStyle.PictureLazy);
-        string title = file.Tag.Title;
-        string artist = file.Tag.FirstPerformer;
-
-        if (string.IsNullOrWhiteSpace(title))
+        try
         {
+            using TagLib.File file = TagLib.File.Create(path, TagLib.ReadStyle.None | TagLib.ReadStyle.PictureLazy);
+            string title = file.Tag.Title;
+            string artist = file.Tag.FirstPerformer;
+
+            if (!string.IsNullOrWhiteSpace(title))
+            {
+                return Task.FromResult<Song?>(new Song(title, artist, path));
+            }
+            
             return Task.FromResult<Song?>(new Song(path));
         }
-        
-        return Task.FromResult<Song?>(new Song(title, artist, path));
+        catch
+        {
+            return Task.FromResult<Song?>(null);
+        }
     }
 
     public static IEnumerable<LocalKnownFolder> GetLocalKnownFolders()
